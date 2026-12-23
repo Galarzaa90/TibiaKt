@@ -17,6 +17,7 @@
 package com.galarzaa.tibiakt.core.section.community.house.parser
 
 import com.galarzaa.tibiakt.TestUtilities.getResource
+import com.galarzaa.tibiakt.TestUtilities.getSharedFixture
 import com.galarzaa.tibiakt.core.section.community.house.model.House
 import com.galarzaa.tibiakt.core.section.community.house.model.HouseStatus
 import io.kotest.core.spec.style.FunSpec
@@ -26,7 +27,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class HouseParserTests : FunSpec({
     test("House rented"){
-        val house = HouseParser.fromContent(getResource("house/houseRented.txt"))
+        val house = HouseParser.fromContent(getSharedFixture("house/houseRented.html"))
 
         house.shouldBeInstanceOf<House.Rented>()
         with(house){

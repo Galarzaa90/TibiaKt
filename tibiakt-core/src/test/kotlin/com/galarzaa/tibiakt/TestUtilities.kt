@@ -22,6 +22,8 @@ import kotlin.time.Instant
 
 object TestUtilities {
 
+    fun getSharedFixture(path: String): String = getResource("shared-fixtures/$path")
+
     fun getResource(path: String): String =
         this::class.java.getResource("/$path")?.readText() ?: throw IOException("Test resource $path not found")
 

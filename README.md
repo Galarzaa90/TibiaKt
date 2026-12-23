@@ -41,6 +41,9 @@ dependencies {
 
 ## Usage
 
+For development, initialize shared test fixtures with `git submodule update --init --recursive`.
+See the [test fixture guide](tibiakt-core/src/test/resources/README.md#shared-fixtures) for setup and migration details.
+
 TibiaKt comes in two different packages, and a runnable application, to be used according to your needs.
 
 ### tibiakt-core

@@ -3,6 +3,28 @@
 This directory and its subdirectories contain extracts from Tibia.com,
 trying to cover as many scenarios possible, to be used in unit tests.
 
+## Shared fixtures
+
+Tests are gradually migrating to [tibia-fixtures](https://github.com/Galarzaa90/tibia-fixtures), pinned as a Git
+submodule at `test-fixtures/tibia-fixtures` in the project root.
+Initialize it before building or running tests:
+
+```shell
+git submodule update --init --recursive
+```
+
+Run tests through Gradle (including when running from IntelliJ IDEA) so shared fixtures are copied to the test
+classpath:
+
+```shell
+./gradlew :tibiakt-core:test
+```
+
+Use `TestUtilities.getSharedFixture("house/houseRented.html")` for shared fixtures and
+`TestUtilities.getResource("house/houseRented.txt")` for existing local fixtures.
+Shared HTML is copied unchanged under `shared-fixtures/` on the test classpath. Keep shared HTML excluded from
+formatting and whitespace cleanup.
+
 ## Auction
 
 - [auctionFinished.txt](auction/auctionFinished.txt) - The content of a finished auction.

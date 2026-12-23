@@ -31,3 +31,17 @@ dependencies {
     api(libs.kotlinx.datetime)
     testImplementation(libs.bundles.kotest)
 }
+
+val sharedFixtures = rootProject.file("test-fixtures/tibia-fixtures/fixtures")
+
+tasks.processTestResources {
+    from(sharedFixtures) {
+        include("**/*.html")
+        into("shared-fixtures")
+    }
+    doFirst {
+        check(sharedFixtures.isDirectory) {
+            "Shared test fixtures are missing. Run: git submodule update --init --recursive"
+        }
+    }
+}

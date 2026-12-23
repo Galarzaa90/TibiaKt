@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add shared test fixtures from `tibia-fixtures` and begin migrating parser tests while retaining local fixtures.
+
 ## 2.2.1 (2026-10-21)
 
 - Fix `TibiaKtClient.fetchAuctionAdditionalPages` not properly passing parameters to fetch outfits and mounts.

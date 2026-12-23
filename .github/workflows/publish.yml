@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Needed to get full tag history
+          submodules: recursive
 
       - name: Set up JDK ☕
         uses: actions/setup-java@v4
