@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0 (2026-12-31)
 
 - Add shared test fixtures from `tibia-fixtures` and begin migrating parser tests while retaining local fixtures.
 - Update auction details parsing.
