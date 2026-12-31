@@ -821,6 +821,15 @@
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Add shared test fixtures from <code>tibia-fixtures</code> and begin migrating parser tests while retaining local fixtures.</li>
+<li>Update auction details parsing.<ul>
+<li>Add <code>AuctionDetails.bountyRerollTokenLimitIncrease</code>, <code>AuctionDetails.cosmeticTokens</code>, and
+  <code>BountyTalisman.appliesToWeeklyTasks</code>. These fields are <code>null</code> when the page omits them.</li>
+<li>Fix Bounty Talisman effects being dropped when the weekly task flag follows the effects table.</li>
+<li>Read the auction ID from the HTML in <code>AuctionParser.fromContent(content, parseDetails)</code>. The deprecated overload
+  still accepts <code>auctionId</code> for compatibility and ignores it. An auction page without a readable ID now throws
+  <code>ParsingException</code>.</li>
+</ul>
+</li>
 </ul>
 <h2 id="221-2026-10-21">2.2.1 (2026-10-21)<a class="headerlink" href="#221-2026-10-21" title="Permanent link">&para;</a></h2>
 <ul>
