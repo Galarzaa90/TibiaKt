@@ -184,6 +184,13 @@ Current scope: tibiakt-core<span class="separator">|</span>    <a href="../../in
 &nbsp;
 <b class="fc">&nbsp;    override fun fromContent(content: String): Auction? = fromContent(content, parseDetails = true)</b>
 &nbsp;
+&nbsp;    /**
+&nbsp;     * Parse an auction using the ID in the page HTML.
+&nbsp;     *
+&nbsp;     * @param content The HTML content of the auction&#39;s page.
+&nbsp;     * @param auctionId An ignored argument retained for compatibility.
+&nbsp;     * @param parseDetails Whether to include the auction details.
+&nbsp;     */
 &nbsp;    @Deprecated(
 &nbsp;        message = &quot;The auction ID is read from the page. The auctionId argument is ignored.&quot;,
 &nbsp;        replaceWith = ReplaceWith(&quot;fromContent(content, parseDetails = parseDetails)&quot;),
@@ -705,7 +712,7 @@ Current scope: tibiakt-core<span class="separator">|</span>    <a href="../../in
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-12-31 15:46</div>
+    <div style="float:right;">generated on 2026-12-31 15:51</div>
 </div>
 </body>
 </html>
