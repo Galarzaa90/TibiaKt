@@ -156,6 +156,7 @@ internal class AuctionBuilder : TibiaKtBuilder<Auction> {
         var dailyRewardStreak: Int? = null
         var huntingTaskPoints: Int? = null
         var permanentWeeklyTaskExpansion: Boolean? = null
+        var bountyRerollTokenLimitIncrease: Boolean? = null
         var permanentPreySlots: Int? = null
         var preyWildcards: Int? = null
         var hirelings: Int? = null
@@ -165,6 +166,7 @@ internal class AuctionBuilder : TibiaKtBuilder<Auction> {
         var exaltedDustLimit: Int? = null
         var bossPoints: Int? = null
         var bonusPromotionPoints: Int? = null
+        var cosmeticTokens: Int? = null
         var items: ItemSummary? = null
         var storeItems: ItemSummary? = null
         var mounts: Mounts? = null
@@ -276,6 +278,8 @@ internal class AuctionBuilder : TibiaKtBuilder<Auction> {
                 fragmentProgress = fragmentProgress,
                 bountyTalisman = bountyTalisman,
                 proficiencies = proficiencies,
+                bountyRerollTokenLimitIncrease = bountyRerollTokenLimitIncrease,
+                cosmeticTokens = cosmeticTokens,
             )
     }
 }

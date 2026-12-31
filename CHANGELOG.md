@@ -3,6 +3,13 @@
 ## Unreleased
 
 - Add shared test fixtures from `tibia-fixtures` and begin migrating parser tests while retaining local fixtures.
+- Update auction details parsing.
+    - Add `AuctionDetails.bountyRerollTokenLimitIncrease`, `AuctionDetails.cosmeticTokens`, and
+      `BountyTalisman.appliesToWeeklyTasks`. These fields are `null` when the page omits them.
+    - Fix Bounty Talisman effects being dropped when the weekly task flag follows the effects table.
+    - Read the auction ID from the HTML in `AuctionParser.fromContent(content, parseDetails)`. The deprecated overload
+      still accepts `auctionId` for compatibility and ignores it. An auction page without a readable ID now throws
+      `ParsingException`.
 
 ## 2.2.1 (2026-10-21)
 

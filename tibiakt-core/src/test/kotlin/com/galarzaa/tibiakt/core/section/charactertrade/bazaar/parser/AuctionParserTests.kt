@@ -17,15 +17,19 @@
 package com.galarzaa.tibiakt.core.section.charactertrade.bazaar.parser
 
 import com.galarzaa.tibiakt.TestUtilities.getResource
+import com.galarzaa.tibiakt.TestUtilities.getSharedFixture
+import com.galarzaa.tibiakt.core.exceptions.ParsingException
 import com.galarzaa.tibiakt.core.section.charactertrade.bazaar.model.Auction
 import com.galarzaa.tibiakt.core.section.charactertrade.bazaar.model.AuctionDetails
 import com.galarzaa.tibiakt.core.section.charactertrade.bazaar.model.AuctionStatus
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.inspectors.forAtLeastOne
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import org.jsoup.Jsoup
 
 class AuctionParserTests : FunSpec({
     test("Finished auction") {
@@ -33,12 +37,47 @@ class AuctionParserTests : FunSpec({
 
         auction.shouldBeInstanceOf<Auction>()
         auction.status shouldBe AuctionStatus.FINISHED
+        auction.auctionId shouldBe 1297893
     }
 
     test("Auction not found") {
         val auction = AuctionParser.fromContent(getResource("auction/auctionNotFound.txt"))
 
         auction shouldBe null
+    }
+
+    test("Auction ID comes from the bid form or timer when available") {
+        val content = getSharedFixture("auction/auctionWithUpgradedItemsLegacyLayout.html")
+        val document = Jsoup.parse(content)
+        document.select("#ItemSummary").remove()
+        val withoutItemControls = document.outerHtml()
+
+        document.select(".AuctionTimer").remove()
+        val formOnly = document.outerHtml()
+        AuctionParser.fromContent(formOnly, parseDetails = false)?.auctionId shouldBe 1322006
+
+        val withoutForm = Jsoup.parse(withoutItemControls)
+        withoutForm.select("input[name=auctionid]").remove()
+        AuctionParser.fromContent(withoutForm.outerHtml(), parseDetails = false)?.auctionId shouldBe 1322006
+    }
+
+    test("An auction detail page must contain its ID") {
+        val document = Jsoup.parse(getResource("auction/auctionFinished.txt"))
+        document.select("#ItemSummary").remove()
+
+        @Suppress("DEPRECATION")
+        shouldThrow<ParsingException> {
+            AuctionParser.fromContent(document.outerHtml(), auctionId = 42, parseDetails = false)
+        }
+    }
+
+    test("The deprecated overload ignores the supplied ID") {
+        val content = getResource("auction/auctionFinished.txt")
+
+        @Suppress("DEPRECATION")
+        val auction = AuctionParser.fromContent(content, auctionId = 42).shouldNotBeNull()
+        auction.auctionId shouldBe 1297893
+        auction.details.shouldNotBeNull()
     }
 
     test("Auction with upgraded items") {
@@ -81,5 +120,36 @@ class AuctionParserTests : FunSpec({
         bountyTalisman.effects.first().effect shouldBe "Bonus Damage Against Task Creatures"
         bountyTalisman.effects.first().level shouldBe 0
         bountyTalisman.effects.first().value shouldBe 2.5
+        bountyTalisman.appliesToWeeklyTasks shouldBe null
+    }
+
+    test("Bounty Talisman effects are preserved when the weekly task flag follows them") {
+        val content = getSharedFixture("auction/auctionFinished.html")
+        val legacyDetails = AuctionParser.fromContent(content).shouldNotBeNull().details.shouldNotBeNull()
+        legacyDetails.bountyRerollTokenLimitIncrease shouldBe null
+        legacyDetails.cosmeticTokens shouldBe null
+
+        val document = Jsoup.parse(content)
+        document.selectFirst("#General table.TableContent tbody")!!.append(
+            """
+            <tr><td><span class="LabelV">Bounty Reroll Token Limit Increase:</span><div>yes</div></td></tr>
+            <tr><td><span class="LabelV">Cosmetic Tokens:</span><div>21</div></td></tr>
+            """.trimIndent()
+        )
+        document.select("#BountyTalisman table.TableContent").last()!!.closest("tr")!!.after(
+            """
+            <tr><td><div class="TableContentContainer"><table class="TableContent">
+                <tr><td><span class="LabelV">Bounty Talisman Applies to Weekly Tasks:</span><div>no</div></td></tr>
+            </table></div></td></tr>
+            """.trimIndent()
+        )
+
+        val details = AuctionParser.fromContent(document.outerHtml()).shouldNotBeNull().details.shouldNotBeNull()
+        details.bountyRerollTokenLimitIncrease shouldBe true
+        details.cosmeticTokens shouldBe 21
+        details.bountyTalisman.appliesToWeeklyTasks shouldBe false
+        details.bountyTalisman.points shouldBe legacyDetails.bountyTalisman.points
+        details.bountyTalisman.effects.size shouldBe 4
+        details.bountyTalisman.effects shouldBe legacyDetails.bountyTalisman.effects
     }
 })

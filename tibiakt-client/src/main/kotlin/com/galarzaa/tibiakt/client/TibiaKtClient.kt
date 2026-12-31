@@ -569,11 +569,7 @@ public class TibiaKtClient(
     ): TibiaResponse<Auction?> {
         val response = request(HttpMethod.Get, auctionUrl(auctionId))
         val tibiaResponse = response.parse {
-            AuctionParser.fromContent(
-                it,
-                auctionId,
-                !skipDetails
-            )
+            AuctionParser.fromContent(it, parseDetails = !skipDetails)
         }
 
         val hasDetails = tibiaResponse.data?.details != null

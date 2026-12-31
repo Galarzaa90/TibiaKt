@@ -23,11 +23,13 @@ import kotlinx.serialization.Serializable
  *
  * @property points The total bounty points available.
  * @property effects The list of bounty talisman effects.
+ * @property appliesToWeeklyTasks Whether the bounty talisman applies to weekly tasks, if shown.
  */
 @Serializable
 public data class BountyTalisman(
     val points: Int,
     val effects: List<BountyTalismanEffect>,
+    val appliesToWeeklyTasks: Boolean? = null,
 )
 
 /**

@@ -75,6 +75,8 @@ import kotlin.time.Instant
  * @property fragmentProgress The list of fragments and their progress.
  * @property bountyTalisman The bounty talisman progress of the character, if available.
  * @property proficiencies The weapon proficiencies progress of the character.
+ * @property bountyRerollTokenLimitIncrease Whether the bounty reroll token limit is increased, if shown.
+ * @property cosmeticTokens The number of cosmetic tokens, if shown.
  */
 @Serializable
 public data class AuctionDetails(
@@ -130,4 +132,6 @@ public data class AuctionDetails(
     val fragmentProgress: List<FragmentProgressEntry>,
     val bountyTalisman: BountyTalisman,
     val proficiencies: List<WeaponProficiency>,
+    val bountyRerollTokenLimitIncrease: Boolean? = null,
+    val cosmeticTokens: Int? = null,
 )

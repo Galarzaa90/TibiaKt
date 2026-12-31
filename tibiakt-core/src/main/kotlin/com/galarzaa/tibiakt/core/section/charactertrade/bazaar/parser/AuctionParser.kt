@@ -79,21 +79,30 @@ public object AuctionParser : Parser<Auction?> {
     private val amountRegex = Regex("""([\d,]+)x """)
     private val tierRegex = Regex("""(.*)\s\(tier (\d)\)""")
     private val idRegex = Regex("""(\d+).(?:gif|png)""")
+    private val itemControlAuctionIdRegex = Regex("""[?&']auctionid=(\d+)(?=[&']|$)""")
 
-    override fun fromContent(content: String): Auction? = fromContent(content, 0, true)
+    override fun fromContent(content: String): Auction? = fromContent(content, parseDetails = true)
+
+    @Deprecated(
+        message = "The auction ID is read from the page. The auctionId argument is ignored.",
+        replaceWith = ReplaceWith("fromContent(content, parseDetails = parseDetails)"),
+    )
+    @Suppress("UNUSED_PARAMETER")
+    public fun fromContent(content: String, auctionId: Int, parseDetails: Boolean = true): Auction? =
+        fromContent(content, parseDetails = parseDetails)
 
     /**
      * Parse the content of an auction.
      *
      * @param content The HTML content of the auction's page.
-     * @param auctionId The auction ID to set to the results, since it is not possible to know from the content only.
      * @param parseDetails Whether to parse the auction's detail or just the general information.
+     * @throws ParsingException If an auction is present but its ID cannot be read from the page.
      */
-    public fun fromContent(content: String, auctionId: Int, parseDetails: Boolean = true): Auction? {
+    public fun fromContent(content: String, parseDetails: Boolean): Auction? {
         val document = Jsoup.parse(content)
+        val auctionContainer = document.selectFirst("div.Auction") ?: return null
         return auction {
-            this.auctionId = auctionId
-            document.selectFirst("div.Auction")?.let { parseAuctionContainer(it) } ?: return null
+            parseAuctionContainer(auctionContainer, detailsPage = document)
             val detailsTables = document.parseTablesMap("table.Table3, table.Table5")
             if (!parseDetails) return@auction
 
@@ -205,13 +214,14 @@ public object AuctionParser : Parser<Auction?> {
 
     private fun AuctionBuilder.AuctionDetailsBuilder.parseBountyTalismanTable(table: Element) {
         val tables = table.select(TABLE_SELECTOR)
-        if (tables.size < 2) return
+        val fields = tables.rows().filter { it.selectFirst(".LabelV") != null }.associate(::getAuctionTableFieldValue)
+        val points = fields["Bounty Points"]?.parseInteger() ?: return
+        val appliesToWeeklyTasks = fields["Bounty Talisman Applies to Weekly Tasks"]?.equals("yes", ignoreCase = true)
 
-        val pointsRow = tables.first().rows().firstOrNull() ?: return
-        val points = pointsRow.selectFirst("div[style*=float:right]")?.cleanText()?.parseInteger() ?: return
-
+        val effectsTable =
+            tables.firstOrNull { it.rows().firstOrNull()?.cellsText() == listOf("Effect", "Level", "Value") }
         val effects = mutableListOf<BountyTalismanEffect>()
-        for (row in tables.last().rows().offsetStart(1)) {
+        for (row in effectsTable.rows().offsetStart(1)) {
             val columns = row.cells()
             if (columns.size != 3) continue
             val (effectCell, levelCell, valueCell) = columns
@@ -224,7 +234,7 @@ public object AuctionParser : Parser<Auction?> {
             )
         }
 
-        bountyTalisman = BountyTalisman(points, effects)
+        bountyTalisman = BountyTalisman(points, effects, appliesToWeeklyTasks)
     }
 
     private fun AuctionBuilder.AuctionDetailsBuilder.parseProficienciesTable(table: Element){
@@ -404,6 +414,8 @@ public object AuctionParser : Parser<Auction?> {
 
                 "Hunting Task Points" -> huntingTaskPoints = value.parseInteger()
                 "Permanent Weekly Task Expansion" -> permanentWeeklyTaskExpansion = value.contains("yes")
+                "Bounty Reroll Token Limit Increase" -> bountyRerollTokenLimitIncrease =
+                    value.equals("yes", ignoreCase = true)
                 "Permanent Prey Slots" -> permanentPreySlots = value.parseInteger()
                 "Prey Wildcards" -> preyWildcards = value.parseInteger()
 
@@ -422,6 +434,7 @@ public object AuctionParser : Parser<Auction?> {
                 "Boss Points" -> bossPoints = value.parseInteger()
 
                 "Bonus Promotion Points" -> bonusPromotionPoints = value.parseInteger()
+                "Cosmetic Tokens" -> cosmeticTokens = value.parseInteger()
             }
         }
 
@@ -437,16 +450,28 @@ public object AuctionParser : Parser<Auction?> {
         )
     }
 
-    internal fun AuctionBuilder.parseAuctionContainer(auctionContainer: Element) {
+    internal fun AuctionBuilder.parseAuctionContainer(auctionContainer: Element, detailsPage: Element? = null) {
         val headerContainer =
             auctionContainer.selectFirst("div.AuctionHeader") ?: throw ParsingException("auction header not found")
         name = headerContainer.selectFirst("div.AuctionCharacterName")?.cleanText()
             ?: throw ParsingException("character name not found")
-        headerContainer.selectFirst("div.AuctionCharacterName > a")?.apply {
-            val auctionLinkInfo = getLinkInformation()!!
+        val auctionLink = headerContainer.selectFirst("div.AuctionCharacterName > a")
+        if (auctionLink != null) {
+            val auctionLinkInfo = auctionLink.getLinkInformation()!!
             auctionId = auctionLinkInfo.queryParams["auctionid"]?.first()?.toInt()
                 ?: throw ParsingException("auctionId not found in link")
-            remove()
+            auctionLink.remove()
+        } else if (detailsPage != null) {
+            val formId = auctionContainer.selectFirst("input[type=hidden][name=auctionid]")
+                ?.attr("value")?.toIntOrNull()
+            val timerId = auctionContainer.selectFirst(".AuctionTimer[id^=AuctionTimer_]")
+                ?.id()?.removePrefix("AuctionTimer_")?.toIntOrNull()
+            auctionId = formId ?: timerId ?: detailsPage.select(
+                "#ItemSummary a[href*=handle_charactertrades.php], #ItemSummary [onclick*=handle_charactertrades.php]"
+            ).firstNotNullOfOrNull { control ->
+                val request = if (control.hasAttr("onclick")) control.attr("onclick") else control.attr("href")
+                itemControlAuctionIdRegex.find(request)?.groupValues?.get(1)?.toIntOrNull()
+            } ?: throw ParsingException("auction ID not found in page")
         }
 
         charInfoRegex.find(headerContainer.cleanText())?.run {
