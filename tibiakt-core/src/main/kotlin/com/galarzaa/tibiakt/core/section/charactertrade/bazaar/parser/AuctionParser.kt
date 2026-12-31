@@ -83,6 +83,13 @@ public object AuctionParser : Parser<Auction?> {
 
     override fun fromContent(content: String): Auction? = fromContent(content, parseDetails = true)
 
+    /**
+     * Parse an auction using the ID in the page HTML.
+     *
+     * @param content The HTML content of the auction's page.
+     * @param auctionId An ignored argument retained for compatibility.
+     * @param parseDetails Whether to include the auction details.
+     */
     @Deprecated(
         message = "The auction ID is read from the page. The auctionId argument is ignored.",
         replaceWith = ReplaceWith("fromContent(content, parseDetails = parseDetails)"),

@@ -37,7 +37,7 @@ class AuctionParserTests : FunSpec({
 
         auction.shouldBeInstanceOf<Auction>()
         auction.status shouldBe AuctionStatus.FINISHED
-        auction.auctionId shouldBe 1297893
+        auction.auctionId shouldBe 1_297_893
     }
 
     test("Auction not found") {
@@ -54,11 +54,11 @@ class AuctionParserTests : FunSpec({
 
         document.select(".AuctionTimer").remove()
         val formOnly = document.outerHtml()
-        AuctionParser.fromContent(formOnly, parseDetails = false)?.auctionId shouldBe 1322006
+        AuctionParser.fromContent(formOnly, parseDetails = false)?.auctionId shouldBe 1_322_006
 
         val withoutForm = Jsoup.parse(withoutItemControls)
         withoutForm.select("input[name=auctionid]").remove()
-        AuctionParser.fromContent(withoutForm.outerHtml(), parseDetails = false)?.auctionId shouldBe 1322006
+        AuctionParser.fromContent(withoutForm.outerHtml(), parseDetails = false)?.auctionId shouldBe 1_322_006
     }
 
     test("An auction detail page must contain its ID") {
@@ -76,7 +76,7 @@ class AuctionParserTests : FunSpec({
 
         @Suppress("DEPRECATION")
         val auction = AuctionParser.fromContent(content, auctionId = 42).shouldNotBeNull()
-        auction.auctionId shouldBe 1297893
+        auction.auctionId shouldBe 1_297_893
         auction.details.shouldNotBeNull()
     }
 
@@ -132,15 +132,15 @@ class AuctionParserTests : FunSpec({
         val document = Jsoup.parse(content)
         document.selectFirst("#General table.TableContent tbody")!!.append(
             """
-            <tr><td><span class="LabelV">Bounty Reroll Token Limit Increase:</span><div>yes</div></td></tr>
-            <tr><td><span class="LabelV">Cosmetic Tokens:</span><div>21</div></td></tr>
+                <tr><td><span class="LabelV">Bounty Reroll Token Limit Increase:</span><div>yes</div></td></tr>
+                <tr><td><span class="LabelV">Cosmetic Tokens:</span><div>21</div></td></tr>
             """.trimIndent()
         )
         document.select("#BountyTalisman table.TableContent").last()!!.closest("tr")!!.after(
             """
-            <tr><td><div class="TableContentContainer"><table class="TableContent">
-                <tr><td><span class="LabelV">Bounty Talisman Applies to Weekly Tasks:</span><div>no</div></td></tr>
-            </table></div></td></tr>
+                <tr><td><div class="TableContentContainer"><table class="TableContent">
+                    <tr><td><span class="LabelV">Bounty Talisman Applies to Weekly Tasks:</span><div>no</div></td></tr>
+                </table></div></td></tr>
             """.trimIndent()
         )
 
